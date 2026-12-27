@@ -40,4 +40,7 @@ if [ ! -x "$bin_path" ]; then
     exit 127
 fi
 
+# tarballs and build trees keep shared libs next to the binaries
+export LD_LIBRARY_PATH="$bin${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
 exec "$bin_path" "$@"

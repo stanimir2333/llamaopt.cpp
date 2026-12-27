@@ -1,108 +1,83 @@
-# llama.cpp
+# llamaopt.cpp
 
-![llama.cpp](https://raw.githubusercontent.com/ggml-org/llama-brand/refs/heads/master/logo/svg/cover/llama-cpp/cover-llama-cpp-dark.svg)
+A fork of [llama.cpp](https://github.com/ggml-org/llama.cpp) with tuned build scripts, a one-command launcher, and prebuilt binary releases.
 
-<div align="center">
+This fork does not change the inference source code. The engine is upstream llama.cpp at commit `fd36a77cf` (plus the fork scripts). All the speed comes from build options.
 
-<b>LLM inference in C/C++</b>
+## What this fork adds
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Release](https://img.shields.io/github/v/release/ggml-org/llama.cpp?color=brightgreen)](https://github.com/ggml-org/llama.cpp/releases?q=tag:v1)
-[![Nightly](https://img.shields.io/github/v/release/ggml-org/llama.cpp?label=nightly&filter=b*&color=orange)](https://github.com/ggml-org/llama.cpp/releases?q=b)
-[![Server](https://img.shields.io/github/actions/workflow/status/ggml-org/llama.cpp/server.yml?label=Server)](https://github.com/ggml-org/llama.cpp/actions/workflows/server.yml)
-[![Docker](https://img.shields.io/github/actions/workflow/status/ggml-org/llama.cpp/docker.yml?label=Docker)](https://github.com/ggml-org/llama.cpp/actions/workflows/docker.yml)
-[![Winget](https://img.shields.io/github/actions/workflow/status/ggml-org/llama.cpp/winget.yml?label=Winget)](https://github.com/ggml-org/llama.cpp/actions/workflows/winget.yml)
+- `compileCPU.sh`: Release build with native CPU optimisations, OpenMP, and optional LTO. Output goes to `build-cpu/bin`.
+- `compileCUDA.sh`: the same, plus CUDA, FlashAttention, CUDA graphs, and auto-detected GPU architecture. Output goes to `build-cuda/bin`.
+- `llamaopt`: launcher that maps `llamaopt <cmd>` to `llama-<cmd>` and picks the CUDA build when it exists. Set `LLAMAOPT_BACKEND=cpu` to force the CPU build.
+- Prebuilt binaries on the [releases page](https://github.com/stanimir2333/llamaopt.cpp/releases).
 
-[v1.0.0](https://huggingface.co/blog/ggml-org/llama-cpp-v1) / [ggml](https://github.com/ggml-org/ggml) / [ops](https://github.com/ggml-org/llama.cpp/blob/master/docs/ops.md) / [maintainer PRs](https://github.com/ggml-org/llama.cpp/pulls?q=is%3Apr%20is%3Aopen%20draft%3AFalse%20(author%3Asanmai%20OR%20author%3Argerganov%20OR%20author%3AKitaitiMakoto%20OR%20author%3Adanbev%20OR%20author%3Aaldehir%20OR%20author%3Amax-krasnyansky%20OR%20author%3ACISC%20OR%20author%3Aggerganov%20OR%20author%3Aam17an%20OR%20author%3Ajhen0409%20OR%20author%3Abartowski1182%20OR%20author%3Anikwen%20OR%20author%3Ahipudding%20OR%20author%3Aravi9%20OR%20author%3AServeurpersoCom%20OR%20author%3Athelittlefireman%20OR%20author%3Apwilkin%20OR%20author%3Areeselevine%20OR%20author%3Angxson%20OR%20author%3Ajeffbolznv%20OR%20author%3Amarty1885%20OR%20author%3A0cc4m%20OR%20author%3ATitaniumtown%20OR%20author%3Aangt%20OR%20author%3AIMbackK%20OR%20author%3Aarthw%20OR%20author%3AJohannesGaessler%20OR%20author%3AORippler%20OR%20author%3Aruixiang63%20OR%20author%3Axctan%20OR%20author%3AmasterFoad%20OR%20author%3Aallozaur%20OR%20author%3AAndreas-Krebbel%20OR%20author%3Ayomaytk%20OR%20author%3Aaendk%20OR%20author%3Awine99%20OR%20author%3Agaugarg-nv%20OR%20author%3Ataronaeo%20OR%20author%3Aforforever73%20OR%20author%3Achaxu01%20OR%20author%3Alhez%20OR%20author%3AAlekseiNikiforovIBM%20OR%20author%3Anetrunnereve%20OR%20author%3Afairydreaming%20OR%20author%3Aynankani%20OR%20author%3Aanujj%20OR%20author%3AAaronStGeorge%20OR%20author%3Aanavp-nvidia%20OR%20author%3AGeramy%20OR%20author%3Atboinovski1%20OR%20author%3Awanghqc)%20sort%3Aupdated-desc) / [dev stats](https://github.com/ggml-org/llama.cpp-dev) / [lib llama API](https://github.com/ggml-org/llama.cpp/issues/9289) / [llama-server REST API](https://github.com/ggml-org/llama.cpp/issues/9291)
+## Download prebuilt binaries
 
-</div>
+Go to the [releases page](https://github.com/stanimir2333/llamaopt.cpp/releases) and download one asset:
 
-## Description
+- `llamaopt-linux-x86_64-cuda-sm86.tar.gz`: CUDA build for compute capability 8.6 (RTX 30 series). Needs the CUDA 13 runtime libraries (driver, `libcudart`, `libcublas`, `libcublasLt`) on the system.
+- `llamaopt-linux-x86_64-cpu.tar.gz`: CPU only build.
 
-The main goal of `llama.cpp` is to enable LLM (and MLLM) inference with minimal setup and state-of-the-art performance on a wide range of hardware - locally and in the cloud.
+Both assets are built on x86_64 Linux with `GGML_NATIVE=ON`. They are tuned for AMD Ryzen 5 5600H (znver3). Other CPUs may work, but an older CPU can crash with an illegal instruction error. For other hardware, build from source.
 
-The `llama.cpp` project is built on top of the [ggml](https://github.com/ggml-org/ggml) library.
-
-## Quick start
-
-A few options to get `llama.cpp` installed on your machine:
+Extract and run:
 
 ```bash
-# curl
-curl -LsSf https://llama.app/install.sh | sh
-
-# powershell
-irm https://llama.app/install.ps1 | iex
+tar xzf llamaopt-linux-x86_64-cuda-sm86.tar.gz
+cd llamaopt-linux-x86_64-cuda-sm86
+./llamaopt cli -m /path/to/model.gguf -ngl 40 -c 8192 -ctk q8_0 -ctv q8_0 -t 6
 ```
 
-- Visit https://llama.app and follow the instructions
-- Run with Docker - see our [Docker documentation](docs/docker.md)
-- Download pre-built binaries from the [releases page](https://github.com/ggml-org/llama.cpp/releases)
-- Build from source by cloning this repository - check out [our build guide](docs/build.md)
+To use it from any directory, put a symlink on your PATH:
 
-Once installed:
-
-```sh
-# Download and run a model directly from Hugging Face
-llama cli -hf ggml-org/Qwen3.5-0.8B-GGUF
-
-# Launch OpenAI-compatible API server
-llama serve -hf ggml-org/Qwen3.5-0.8B-GGUF
+```bash
+ln -s "$PWD/llamaopt" ~/.local/bin/llamaopt
 ```
 
-<table align="center">
-    <tr>
-        <td align="center" width=50%>
-            <img width="1310" height="888" alt="VLM session with `llama cli`" src="https://github.com/user-attachments/assets/88726b48-1713-48aa-a525-95a02e78afc4" />
-            <i>VLM session with <b>llama cli</b></i>
-        </td>
-        <td align="center">
-            <img width="1392" height="958" alt="Llama Chat, the built-in chat app, against `llama serve` running Qwen 3.6" src="https://github.com/user-attachments/assets/b402f972-2e32-4def-8771-8d849f08cf2e" />
-            <i>Llama Chat, the built-in chat app, against <b>llama serve</b></i>
-        </td>
-    </tr>
-<table>
+Make sure `~/.local/bin` is on your PATH. The symlink is resolved by the script, so it still finds the binaries next to the real file.
 
-## Documentation
+## Build from source
 
-#### Tools
+Prerequisites: CMake, Ninja, a C++ compiler, and CUDA toolkit for the GPU build. The CUDA build also needs `nvml.h` from `cuda-nvml-devel`; the script looks for it in common paths and `~/.local/include`, or you can set `NVML_INCLUDE_DIR`.
 
-- [cli](tools/cli/README.md)
-- [completion](tools/completion/README.md)
-- [server](tools/server/README.md)
-- [Text-to-speech (TTS) models](docs/multimodal/tts.md)
-- [GBNF grammars](grammars/README.md)
+```bash
+./compileCPU.sh
+./compileCUDA.sh
+```
 
-#### Development
+Environment variables:
 
-- [How to build](docs/build.md)
-- [Running on Docker](docs/docker.md)
-- [Build on Android](docs/android.md)
-- [Multi-GPU usage](docs/multi-gpu.md)
-- [Performance troubleshooting](docs/development/token_generation_performance_tips.md)
-- [GGML tips & tricks](https://github.com/ggml-org/llama.cpp/wiki/GGML-Tips-&-Tricks)
-- [XCFramework](docs/xcframework.md)
-- [Completions](docs/completions.md)
-- [Models](docs/models.md)
-- [Release process](docs/release.md)
+- `BUILD_DIR`: build directory (default `build-cpu` or `build-cuda`)
+- `JOBS`: parallel build jobs (default: number of CPUs)
+- `LTO=ON`: enable link-time optimisation (default `OFF`)
+- `CUDA_ARCH`: CUDA architecture, e.g. `86` (default: read from `nvidia-smi`)
+- `NVML_INCLUDE_DIR`: directory that holds `nvml.h`
 
-## Contributing
+Extra arguments go to CMake, for example: `./compileCUDA.sh -DGGML_CUDA_FA_ALL_QUANTS=ON`.
 
-- Contributors can open PRs
-- Collaborators will be invited based on contributions
-- Maintainers can push to branches in the `llama.cpp` repo and merge PRs into the `master` branch
-- Any help with managing issues, PRs and projects is very appreciated!
-- Read the [CONTRIBUTING.md](CONTRIBUTING.md) for more information
+## Usage
 
-## Acknowledgements
+```bash
+llamaopt cli -m model.gguf
+llamaopt server -m model.gguf
+llamaopt bench -m model.gguf
+llamaopt cli -m model.gguf -ngl 40 -c 8192 -ctk q8_0 -ctv q8_0 -t 6
+```
 
-- [yhirose/cpp-httplib](https://github.com/yhirose/cpp-httplib) - Single-header HTTP server and client, used by `llama-server`, `llama-cli` and model downloading - MIT License
-- [google/wuffs](https://github.com/google/wuffs) - Single-file image format decoder, used by multimodal subsystem - Apache 2.0 or MIT License
-- [nlohmann/json](https://github.com/nlohmann/json) - Single-header JSON library, used by various tools/examples - MIT License
-- [mackron/miniaudio](https://github.com/mackron/miniaudio) - Single-header audio format decoder, used by multimodal subsystem - Public domain or MIT-0
-- [sheredom/subprocess.h](https://github.com/sheredom/subprocess.h) - Single-header process launching solution for C and C++, used by `llama-server`, `llama service` and the multimodal subsystem - Public domain
-- [Cyan4973/xxHash](https://github.com/Cyan4973/xxHash) - Fast non-cryptographic hash algorithm, used by `llama-gguf-hash` - BSD 2-Clause License
-- [clibs/sha1](https://github.com/clibs/sha1) - SHA-1 implementation in C, used by `llama-gguf-hash` - Public domain
-- [jb55/sha256.c](https://github.com/jb55/sha256.c) - SHA-256 implementation in C, used by `llama-server`, multimodal subsystem and `llama-gguf-hash` - Public domain
-- [jb55/rotate-bits.h](https://github.com/jb55/rotate-bits.h) - Single-header bit rotation helpers, used by `sha256.c` - MIT License
-- [google/shaderc](https://github.com/google/shaderc) - Shader compilation library, used by Vulkan backend - Apache 2.0 License
+Run `llamaopt` with no arguments to list available commands.
+
+For a GPU with small VRAM:
+
+- Do not use `-ngl 99` unless the whole model fits in VRAM. The default context is loaded from the model and can make the KV cache very large.
+- Pick `-ngl` so that all layers fit, or let the model keep 1 or 2 layers on the CPU.
+- Use `-c 8192` or `-c 16384` and `-ctk q8_0 -ctv q8_0` to cut KV cache memory.
+- On a 6-core CPU, `-t 6` is a good start.
+- For MoE models, `--n-cpu-moe` can keep expert layers on the CPU and dense layers on the GPU.
+
+Measured example on the same laptop (RTX 3050 Laptop 4 GB, Ryzen 5 5600H): a 4.8 GB `Q4_K_M` model runs at about 32 tokens/s with `-ngl 40 -c 8192 -ctk q8_0 -ctv q8_0 -t 6`. With `-ngl 26` it runs at about 18 tokens/s. Two layers stay on the CPU.
+
+## Upstream
+
+llama.cpp is developed by ggml-org: https://github.com/ggml-org/llama.cpp
+
+See the upstream repository for full documentation, model support, and build options. This fork is licensed under the same MIT license as llama.cpp.
