@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Run the optimised llama.cpp binaries. Example: llamaopt cli -m model.gguf -p hi
+# Uses build-cuda/bin when built, else build-cpu/bin. Set LLAMAOPT_BACKEND=cpu to force CPU.
+
+set -euo pipefail
+
+self="$(readlink -f "$0")"
+root="$(dirname "$self")"
+
+backend="${LLAMAOPT_BACKEND:-}"
+if [ "$backend" = "cpu" ]; then
+    bin="$root/build-cpu/bin"
+elif [ -x "$root/build-cuda/bin/llama-server" ]; then
+    bin="$root/build-cuda/bin"
+else
+    bin="$root/build-cpu/bin"
+fi
+
+if [ $# -eq 0 ]; then
+    echo "usage: llamaopt <command> [args...]"
+    echo "binary dir: $bin"
+    echo "commands:"
+    for f in "$bin"/llama-*; do
+        [ -x "$f" ] || continue
+        echo "  ${f##*/llama-}"
+    done
+    exit 0
+fi
+
+cmd="$1"
+shift
+
+bin_path="$bin/llama-$cmd"
+if [ ! -x "$bin_path" ] && [ -x "$bin/$cmd" ]; then
+    bin_path="$bin/$cmd"
+fi
+if [ ! -x "$bin_path" ]; then
+    echo "llamaopt: unknown command '$cmd'" >&2
+    echo "run 'llamaopt' to see available commands" >&2
+    exit 127
+fi
+
+exec "$bin_path" "$@"
