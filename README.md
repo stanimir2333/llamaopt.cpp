@@ -8,6 +8,7 @@ This fork does not change the inference source code. The engine is upstream llam
 
 - `compileCPU.sh`: Release build with native CPU optimisations, OpenMP, and LTO. Output goes to `build-cpu/bin`.
 - `compileCUDA.sh`: the same, plus CUDA, FlashAttention, CUDA graphs, and auto-detected GPU architecture. Output goes to `build-cuda/bin`.
+- `compileAARCH64.sh`: CPU only build for 64-bit ARM (aarch64) systems. Output goes to `build-aarch64/bin`.
 - `llamaopt`: launcher that maps `llamaopt <cmd>` to `llama-<cmd>` and picks the CUDA build when it exists. Set `LLAMAOPT_BACKEND=cpu` to force the CPU build.
 - Prebuilt binaries on the [releases page](https://github.com/stanimir2333/llamaopt.cpp/releases).
 
@@ -43,15 +44,17 @@ Prerequisites: CMake, Ninja, a C++ compiler, and CUDA toolkit for the GPU build.
 ```bash
 ./compileCPU.sh
 ./compileCUDA.sh
+./compileAARCH64.sh
 ```
 
 Environment variables:
 
-- `BUILD_DIR`: build directory (default `build-cpu` or `build-cuda`)
+- `BUILD_DIR`: build directory (default `build-cpu`, `build-cuda` or `build-aarch64`)
 - `JOBS`: parallel build jobs (default: number of CPUs)
 - `LTO=ON`: enable link-time optimisation (default `ON`)
 - `CUDA_ARCH`: CUDA architecture, e.g. `86` (default: read from `nvidia-smi`)
 - `NVML_INCLUDE_DIR`: directory that holds `nvml.h`
+- `CC` and `CXX`: set these to cross compilers, e.g. `aarch64-linux-gnu-gcc` and `aarch64-linux-gnu-g++`, to build `compileAARCH64.sh` on a non-ARM host
 
 Extra arguments go to CMake, for example: `./compileCUDA.sh -DGGML_CUDA_FA_ALL_QUANTS=ON`.
 
