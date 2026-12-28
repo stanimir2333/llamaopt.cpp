@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build llama.cpp for CUDA with tuned Release options.
 # Usage: ./compileCUDA.sh [extra cmake args]
-# Env: BUILD_DIR (default build-cuda), JOBS (default nproc), LTO=ON|OFF (default OFF)
+# Env: BUILD_DIR (default build-cuda), JOBS (default nproc), LTO=ON|OFF (default ON)
 #      CUDA_ARCH (default auto-detected from nvidia-smi)
 #      NVML_INCLUDE_DIR (dir that holds nvml.h; from cuda-nvml-devel)
 
@@ -10,7 +10,7 @@ cd "$(dirname "$0")"
 
 BUILD_DIR="${BUILD_DIR:-build-cuda}"
 JOBS="${JOBS:-$(nproc)}"
-LTO="${LTO:-OFF}"
+LTO="${LTO:-ON}"
 
 CUDA_ARCH="${CUDA_ARCH:-}"
 if [ -z "$CUDA_ARCH" ] && command -v nvidia-smi >/dev/null 2>&1; then

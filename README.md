@@ -2,11 +2,11 @@
 
 A fork of [llama.cpp](https://github.com/ggml-org/llama.cpp) with tuned build scripts, a one-command launcher, and prebuilt binary releases.
 
-This fork does not change the inference source code. The engine is upstream llama.cpp at commit `fd36a77cf` (plus the fork scripts). All the speed comes from build options.
+This fork does not change the inference source code. The engine is upstream llama.cpp at commit `fd36a77cf` (plus the fork scripts). All the speed comes from build options, including link-time optimisation (LTO) on by default.
 
 ## What this fork adds
 
-- `compileCPU.sh`: Release build with native CPU optimisations, OpenMP, and optional LTO. Output goes to `build-cpu/bin`.
+- `compileCPU.sh`: Release build with native CPU optimisations, OpenMP, and LTO. Output goes to `build-cpu/bin`.
 - `compileCUDA.sh`: the same, plus CUDA, FlashAttention, CUDA graphs, and auto-detected GPU architecture. Output goes to `build-cuda/bin`.
 - `llamaopt`: launcher that maps `llamaopt <cmd>` to `llama-<cmd>` and picks the CUDA build when it exists. Set `LLAMAOPT_BACKEND=cpu` to force the CPU build.
 - Prebuilt binaries on the [releases page](https://github.com/stanimir2333/llamaopt.cpp/releases).
@@ -49,7 +49,7 @@ Environment variables:
 
 - `BUILD_DIR`: build directory (default `build-cpu` or `build-cuda`)
 - `JOBS`: parallel build jobs (default: number of CPUs)
-- `LTO=ON`: enable link-time optimisation (default `OFF`)
+- `LTO=ON`: enable link-time optimisation (default `ON`)
 - `CUDA_ARCH`: CUDA architecture, e.g. `86` (default: read from `nvidia-smi`)
 - `NVML_INCLUDE_DIR`: directory that holds `nvml.h`
 

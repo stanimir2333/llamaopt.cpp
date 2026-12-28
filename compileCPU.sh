@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Build llama.cpp for CPU with tuned Release options.
 # Usage: ./compileCPU.sh [extra cmake args]
-# Env: BUILD_DIR (default build-cpu), JOBS (default nproc), LTO=ON|OFF (default OFF)
+# Env: BUILD_DIR (default build-cpu), JOBS (default nproc), LTO=ON|OFF (default ON)
 
 set -euo pipefail
 cd "$(dirname "$0")"
 
 BUILD_DIR="${BUILD_DIR:-build-cpu}"
 JOBS="${JOBS:-$(nproc)}"
-LTO="${LTO:-OFF}"
+LTO="${LTO:-ON}"
 
 cmake -S . -B "$BUILD_DIR" -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
